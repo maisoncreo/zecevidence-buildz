@@ -13,9 +13,10 @@ It is not a wallet, not a chatbot, not a formal security audit, and not a certif
 
 - **Original engineering implementation baseline:** `ccc2d3de9cc4551db1f342a0f14ea2f98c819839` in the private MaisonCreo engineering repository. This is the source baseline for the completed ZecEvidence 2.0 implementation.
 - **Sanitized competition release source:** recorded with its full hash in `docs/SOURCE_PROVENANCE.md` and the package manifest. The release is a curated tree derived from the private repository; it does not contain that repository's Git history.
-- **Public submission commit:** pending authorized publication. It will be recorded only after the public commit exists and anonymous access is verified.
+- **Public sanitized release repository:** <https://github.com/maisoncreo/zecevidence-buildz>.
+- **Public release commit:** the full commit hash for the submitted release is provided with the competition submission.
 
-The original engineering repository remains private. The separate proposed public repository is `maisoncreo/zecevidence-buildz`; it has not been created or published.
+The original MaisonCreo engineering repository remains private. The public repository contains only this curated sanitized release and does not include the engineering repository's Git history.
 
 ---
 
