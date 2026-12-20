@@ -1,0 +1,17 @@
+{
+  "criteria_version": "2026-12-live-hw-v2",
+  "items": [
+    { "id": "L1-readme", "title": "README exists at the pinned commit",
+      "check": { "type": "file_exists", "path": "README" } },
+    { "id": "L2-readme-hello", "title": "README contains the word Hello",
+      "check": { "type": "file_contains", "path": "README", "pattern": "Hello" } },
+    { "id": "L3-readme-md", "title": "README.md exists at the pinned commit",
+      "check": { "type": "file_exists", "path": "README.md" } },
+    { "id": "L4-commit-pinned", "title": "Evidence was collected for the pinned commit",
+      "check": { "type": "commit_pinned" } },
+    { "id": "L5-ci-test", "title": "Observed CI check 'test' concluded success",
+      "check": { "type": "check_status_success", "name": "test" } },
+    { "id": "L6-ci-copilot", "title": "Observed check 'copilot-pull-request-reviewer' concluded success",
+      "check": { "type": "check_status_success", "name": "copilot-pull-request-reviewer" } }
+  ]
+}

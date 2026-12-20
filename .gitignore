@@ -1,0 +1,37 @@
+# secrets and key material: never commit
+keys/
+*.pem
+*.key
+*.p12
+*.age
+.env
+.env.*
+*secret*.json
+*mnemonic*
+*seed*.txt
+
+# wallet and chain state
+data/
+wallets/
+*.wallet
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# runtime output and logs
+out/
+*.log
+*.tmp
+coverage/
+
+# dependencies and tooling
+node_modules/
+.claude/
+.cache/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

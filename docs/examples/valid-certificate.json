@@ -1,0 +1,71 @@
+{
+  "format": "zecevidence-certificate",
+  "format_version": 1,
+  "project": "example/strong-sample",
+  "commit_sha": "1111111111111111111111111111111111111111",
+  "revision": {
+    "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+    "revision_no": 1,
+    "revision_of": null
+  },
+  "criteria_version": "2026-12-v1",
+  "scope": {
+    "automated": [
+      {
+        "criterion_id": "C1-readme",
+        "title": "README exists at the pinned commit",
+        "outcome": "PASS"
+      },
+      {
+        "criterion_id": "C2-readme-run",
+        "title": "README documents how to run the tests",
+        "outcome": "PASS"
+      },
+      {
+        "criterion_id": "C3-test-script",
+        "title": "package.json declares a test script",
+        "outcome": "PASS"
+      },
+      {
+        "criterion_id": "C4-tests-present",
+        "title": "A test file exists",
+        "outcome": "PASS"
+      },
+      {
+        "criterion_id": "C5-commit-pinned",
+        "title": "Evidence was collected for the pinned commit",
+        "outcome": "PASS"
+      },
+      {
+        "criterion_id": "C6-ci-green",
+        "title": "Observed CI check 'test' concluded success",
+        "outcome": "PASS"
+      }
+    ],
+    "manual_statements": [],
+    "statement": "Accepted by the named reviewer for the criteria listed above, at the commit above. The acceptance covers this scope only."
+  },
+  "decision": {
+    "outcome": "accepted",
+    "reviewer": "Example Reviewer",
+    "is_override": false,
+    "justification": "Synthetic example for documentation",
+    "decided_at": "2026-12-19T19:07:50.370Z"
+  },
+  "evidence_pack": {
+    "body_sha256": "553d5c4e4cabf2fca2ba9d267b1f6f2fc6c198686f872fcf082c0403a7c87656"
+  },
+  "limitations": [
+    "Records a human acceptance within the listed criteria only.",
+    "Not a formal security audit, a certification, or proof that the software is complete or secure.",
+    "Automated checks read public files and commit statuses at the pinned commit. They do not run the code.",
+    "Manual statements were confirmed by the reviewer, not by the tool.",
+    "Any payment status is for Testnet only and carries no monetary value."
+  ],
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "issuer-ed25519-local",
+    "body_sha256": "27da9d80449f179b83770959a70b768a2c5791c090f2c23baec1c1db65efd874",
+    "sig": "1BAvwIj8iQ3/hIU3J48P1MGmilbIVPAeHmE9jykLJID+aRLAEWlKVh8O4H0+LA19bUACh7ps84/1RGULv4+HBQ=="
+  }
+}

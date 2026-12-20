@@ -1,0 +1,17 @@
+{
+  "mode": "fixture",
+  "label": "example/strong-sample (synthetic fixture, not a real project)",
+  "commit": {
+    "sha": "1111111111111111111111111111111111111111",
+    "author": "example-author",
+    "date": "2026-12-01T10:00:00Z",
+    "message": "Add tests and README run instructions",
+    "parents": ["0000000000000000000000000000000000000000"]
+  },
+  "files": {
+    "README.md": { "content": "# Sample\n\nRun the tests with `npm test`.\n" },
+    "package.json": { "content": "{\n  \"name\": \"sample\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n" },
+    "test/app.test.js": { "content": "import test from 'node:test';\ntest('ok', () => {});\n" }
+  },
+  "check_runs": [ { "name": "test", "conclusion": "success" } ]
+}

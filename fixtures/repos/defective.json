@@ -1,0 +1,16 @@
+{
+  "mode": "fixture",
+  "label": "example/defective-sample (synthetic fixture, not a real project)",
+  "commit": {
+    "sha": "2222222222222222222222222222222222222222",
+    "author": "example-author",
+    "date": "2026-12-02T10:00:00Z",
+    "message": "WIP",
+    "parents": ["1111111111111111111111111111111111111111"]
+  },
+  "files": {
+    "package.json": { "content": "{\n  \"name\": \"sample\",\n  \"scripts\": { \"start\": \"node index.js\" }\n}\n" },
+    "README.md": { "content": "# Sample\n\nStart with `npm start`.\n" }
+  },
+  "check_runs": [ { "name": "test", "conclusion": "failure" } ]
+}

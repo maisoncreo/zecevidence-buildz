@@ -1,0 +1,11 @@
+{
+  "document": {
+    "bound_pack_body_sha256": "553d5c4e4cabf2fca2ba9d267b1f6f2fc6c198686f872fcf082c0403a7c87656",
+    "signing_key_id": "demo-ed25519-local",
+    "pack_format": "zecevidence-pack-fixture",
+    "pack_mode": "fixture",
+    "purpose": "SYNTHETIC documentation example. It is not a live record and it is not a blockchain observation."
+  },
+  "salt_hex": "3f5717f58e6571ab845e9229a90816c8dd8ef2a7062e3a91c6c3a4319463dc99",
+  "note": "SYNTHETIC opening for a documentation example. It reproduces only the synthetic commitment above."
+}

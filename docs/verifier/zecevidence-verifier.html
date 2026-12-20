@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OXUmiQ0QMRevhlCLWVcB4QSaA5xCj8XenA7IJNBVejs='; style-src 'sha256-vPUVCdZsHnmsYFdkDG/+Y/NKo9fLb4BQyjgtHTc0SYQ='; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ZecEvidence Verifier (offline)</title>
+<style>
+  :root { --navy:#14213d; --gold:#b8860b; --ink:#1b1f2a; --paper:#fbfaf7; --line:#d7d3c7; --pass:#1f6f43; --fail:#9b1c1c; --muted:#5a5f6b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  header { background: var(--navy); color: #fff; padding: 20px 24px; border-bottom: 4px solid var(--gold); }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; opacity: .9; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0 0 16px; background: #fff; }
+  legend { font-weight: 700; padding: 0 6px; }
+  label { display: block; font-weight: 600; margin: 8px 0 4px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0 0 6px; }
+  input[type=text] { width: 100%; padding: 8px; border: 1px solid #9aa0ad; border-radius: 6px; font: inherit; }
+  input[type=file] { font: inherit; }
+  button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #status { min-height: 1.5em; font-weight: 600; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f1efe7; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; color: #fff; }
+  .badge-pass { background: var(--pass); }
+  .badge-fail { background: var(--fail); }
+  .badge-not-checked { background: var(--muted); }
+  .note { color: var(--muted); font-size: .95rem; }
+  h2 { font-size: 1.2rem; }
+  @media (max-width: 600px) {
+    main { padding: 16px; }
+    table, thead, tbody, tr, th, td { display: block; width: 100%; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+    td { border: 0; padding: 2px 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ZecEvidence Verifier</h1>
+  <p>Check a ZecEvidence document offline, one check at a time.</p>
+</header>
+<main>
+  <p id="panel-note" class="note"></p>
+  <details id="start-here" open>
+    <summary><strong>Start here: try the demonstration files</strong></summary>
+    <p class="hint">The demonstration files are in the <code>docs/examples</code> folder of the project. Nothing is sent anywhere. Choose the files listed below in the fields under each step. Trust comes only from the key file and key ID you enter in step 3.</p>
+    <ol>
+      <li><strong>Valid completion certificate.</strong> Document: <code>valid-certificate.json</code>. Companion: <code>fixture-pack.json</code>. Key file: <code>issuer-public.pem</code>. Key ID: <code>issuer-ed25519-local</code>. Expected: all performed checks pass.</li>
+      <li><strong>Tampered certificate.</strong> Document: <code>tampered-certificate.json</code>, with the same companion and key. Expected: the content-integrity check fails.</li>
+      <li><strong>Valid Merkle proof.</strong> Document: <code>merkle-proof.json</code>. Companions: <code>commitment-manifest.json</code> and <code>fixture-pack.json</code>. Key file and ID: as in step 1 (the proof itself is checked against the manifest). Expected: all performed checks pass.</li>
+      <li><strong>Tampered Merkle proof.</strong> Document: <code>tampered-merkle-proof.json</code>, with the same companions. Expected: the shown-field check fails.</li>
+      <li><strong>Evidence Seal receipt (no key needed).</strong> Document: <code>seal-receipt-fixture.json</code>. Companions: <code>fixture-pack.json</code> and <code>seal-opening-fixture.json</code>. Key file: leave empty. Expected: integrity, binding, commitment and memo pass; authenticity is shown as UNVERIFIED and the on-chain check is not performed.</li>
+      <li><strong>Tampered Evidence Seal receipt.</strong> Document: <code>tampered-seal-receipt.json</code>, with the same companions. Expected: the memo check fails.</li>
+    </ol>
+    <p class="hint"><strong>Documents your own ZecEvidence server generated</strong> (for example a completion certificate or Merkle proof you downloaded) are signed by that server's issuer key, not by the demonstration key above. Obtain that key from the server's public key list (<code>/api/v1/keys</code>, or the Verification Center page), compare its SHA-256 fingerprint, and enter its Key ID as shown there. The demonstration key cannot verify those documents, and a failure against it does not mean the document is forged.</p>
+    <p class="hint"><strong>Two keys can share a Key ID.</strong> The Key ID is a label. Trust rests on the key file and its fingerprint, so always compare the fingerprint.</p>
+    <p class="hint"><strong>Key ID rule:</strong> the key ID must match exactly what you enter. A valid signature from a key you did not choose is refused. A key that appears inside a document is never trusted.</p>
+  </details>
+  <fieldset>
+    <legend>1. Document to verify</legend>
+    <p class="hint">An evidence pack, disclosure, completion certificate, Merkle proof, commitment manifest or seal (JSON).</p>
+    <label for="doc">Document (JSON)</label>
+    <input id="doc" type="file" accept=".json,application/json">
+  </fieldset>
+  <fieldset>
+    <legend>2. Companion files (only when needed)</legend>
+    <p class="hint">Parent evidence pack for disclosures, certificates and proofs. For a seal, the original document it commits to.</p>
+    <label for="parent">Evidence pack or original document (JSON)</label>
+    <input id="parent" type="file" accept=".json,application/json">
+    <p class="hint">Commitment manifest, required for a Merkle proof.</p>
+    <label for="manifest">Commitment manifest (JSON)</label>
+    <input id="manifest" type="file" accept=".json,application/json">
+  </fieldset>
+  <fieldset>
+    <legend>3. Key you trust</legend>
+    <p class="hint">Use the public key that you obtained separately from the issuer, not one taken from the document. Enter its key ID exactly.</p>
+    <label for="key-pem">Public key file (PEM)</label>
+    <input id="key-pem" type="file" accept=".pem,.txt">
+    <label for="key-id">Key ID</label>
+    <input id="key-id" type="text" autocomplete="off" spellcheck="false" placeholder="for example issuer-ed25519-local">
+    <p id="key-fingerprint" class="hint" role="status" aria-live="polite">No key file chosen yet. Compare the fingerprint shown here with the value you obtained separately from the issuer.</p>
+  </fieldset>
+  <button id="verify" type="button">Verify document</button>
+  <button id="clear" type="button" class="secondary">Clear all files and results</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="result" aria-live="polite"></section>
+</main>
+<script>// ZCASH-012D Track C: offline verification core for the standalone ZecEvidence verifier.
+// Plain JavaScript, no imports, no network. Uses only WebCrypto (SHA-256 and Ed25519).
+// The same file is inlined into docs/verifier/zecevidence-verifier.html by scripts/build-verifier.mjs,
+// and is imported directly by the Node test suite, so both run the same logic.
+//
+// Trust rule: a public key found INSIDE a document is never treated as trusted. The caller must supply the
+// trusted key (PEM) and key ID from a separate source. A document signed by any other key fails issuer_trust.
+//
+// Outcomes are reported as separate checks. A PASS on one check says nothing about the others.
+
+const VERIFIER_VERSION = "1.0.0";
+const FORMATS = {
+  pack: "zecevidence-pack",
+  disclosure: "zecevidence-disclosure",
+  certificate: "zecevidence-certificate",
+  manifest: "zecevidence-merkle-manifest",
+  proof: "zecevidence-merkle-proof",
+  seal: "zecevidence-seal",
+};
+const MERKLE_SCHEME = "zecevidence-merkle-v1";
+const LEAF_DOMAIN = "ZecEvidence/merkle/leaf/v1";
+const NODE_DOMAIN = "ZecEvidence/merkle/node/v1";
+const SEAL_DOMAIN = "ZecEvidence/seal/v1";
+const MAX_DOC_BYTES = 512 * 1024;
+const MAX_PROOF_LEAVES = 64;
+const MAX_LEAVES = 1024;
+const MAX_DEPTH = 16;
+const SALT = /^[0-9a-f]{64}$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+// ZCASH-022: three classes, kept apart. Must stay identical to src/evidence/classification.js
+// (test/evidence-privacy.test.js compares the lists).
+// A. Key material: never allowed in any artifact.
+const SECRET_KEYS = ["ufvk", "uivk", "uview", "seed", "seed_phrase", "mnemonic", "spending_key", "viewing_key", "private_key", "age_identity", "api_key", "api_token", "access_token", "auth_token", "password", "secret"];
+// B. Confidential operational metadata: allowed only in the internal evidence pack.
+const METADATA_KEYS = ["address", "txid", "paid_txid", "zat", "height", "confirmations", "cost_cents_observed", "max_authorization_cents", "provider", "provider_ref", "model_id", "order_id"];
+// Same key-shaped patterns as src/ai/reviewer.js SECRET_PATTERNS.
+const SECRET_PATTERNS = [/uview[a-z0-9]{10,}/i, /uivk[a-z0-9]{10,}/i, /AGE-SECRET-KEY/, /BEGIN [A-Z ]*PRIVATE KEY/, /\bsk-[A-Za-z0-9]{10,}/];
+const DISCLOSURE_FIELDS = {
+  review: ["repo", "commit_sha", "criteria_version", "revision_no"],
+  checks: ["criterion_id", "outcome", "reason", "evidence_ids"],
+  evidence: ["id", "kind", "path", "content_sha256", "source_url", "observed_at", "mode", "excerpt_sha256"],
+  findings: ["claim", "severity", "evidence_ids", "limitation"],
+  decision: ["outcome", "reviewer", "is_override", "created_at", "justification"],
+  payment_status: ["state", "pool", "two_confirmations"],
+};
+
+function canonicalize(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
+  const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalize(value[k])}`).join(",")}}`;
+}
+
+const enc = new TextEncoder();
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+async function sha256Hex(text) {
+  return toHex(await crypto.subtle.digest("SHA-256", enc.encode(text)));
+}
+const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+/** Imports an Ed25519 public key from SPKI PEM. Returns null when the text is not a usable key. */
+async function importPublicKey(pem) {
+  try {
+    const body = String(pem).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+    if (!body) return null;
+    return await crypto.subtle.importKey("spki", b64ToBytes(body), { name: "Ed25519" }, false, ["verify"]);
+  } catch {
+    return null;
+  }
+}
+
+/** Ed25519 signature over the hex body hash (the same bytes the server signs). */
+async function signatureValid(key, hashHex, sigB64) {
+  if (!key || typeof sigB64 !== "string") return false;
+  try {
+    return await crypto.subtle.verify({ name: "Ed25519" }, key, b64ToBytes(sigB64), enc.encode(hashHex));
+  } catch {
+    return false;
+  }
+}
+
+const result = (checks) => {
+  const failed = checks.filter((c) => c.status === "FAIL").map((c) => c.name);
+  return { ok: failed.length === 0, checks, failed };
+};
+
+/** Shared signature checks. `trusted` = { keyPem, keyId }. Returns the signature block results. */
+async function signedBodyChecks(body, signature, trusted, add, label) {
+  const hash = await sha256Hex(canonicalize(body));
+  add("content_integrity", signature?.body_sha256 === hash ? "PASS" : "FAIL", `the ${label} body matches its signed SHA-256`);
+  const key = trusted?.keyPem ? await importPublicKey(trusted.keyPem) : null;
+  const sigOk = await signatureValid(key, hash, signature?.sig);
+  add("signature_validity", sigOk ? "PASS" : "FAIL", "the Ed25519 signature verifies with the trusted public key");
+  const trustedId = !!trusted?.keyId && signature?.key_id === trusted.keyId;
+  add("issuer_trust", sigOk && trustedId ? "PASS" : "FAIL", trustedId ? `signed by the key you trust (${trusted.keyId})` : "signed by a key ID you did not choose to trust");
+  return sigOk;
+}
+
+function keysIn(v, list, out = []) {
+  if (v && typeof v === "object") {
+    for (const [k, val] of Object.entries(v)) {
+      if (list.includes(k)) out.push(k);
+      keysIn(val, list, out);
+    }
+  }
+  return out;
+}
+
+/** Prohibited for disclosures and certificates: key material and confidential metadata. */
+function forbiddenIn(v) {
+  return [...new Set([...keysIn(v, SECRET_KEYS), ...keysIn(v, METADATA_KEYS)])];
+}
+
+const secretPatternIn = (text) => SECRET_PATTERNS.some((p) => p.test(text));
+
+/** Pack checks. Metadata is reported as classification and never counts as a pass for external sharing. */
+function packClassificationChecks(body, add) {
+  const text = canonicalize(body);
+  const secretKeys = [...new Set(keysIn(body, SECRET_KEYS))];
+  add("no_secret_material", secretKeys.length === 0 && !secretPatternIn(text) ? "PASS" : "FAIL", "no key material (seed, viewing or spending key, signing key, API credential) in pack");
+  const metadata = [...new Set(keysIn(body, METADATA_KEYS))];
+  add("confidential_metadata", "INFO", metadata.length ? `operational metadata is present (${metadata.join(", ")}); permitted only in the internal pack` : "no operational metadata is present");
+  add("artifact_policy", "INFO", "internal owner-controlled evidence pack, not a disclosure artifact");
+  add("external_sharing", "INFO", metadata.length ? "not suitable: contains operational metadata. Share a selective disclosure, certificate or Merkle proof instead." : "not established: an internal pack is not a disclosure artifact, even without metadata");
+}
+
+async function packBodyHash(pack) {
+  const { signature: _s, ...body } = pack;
+  return sha256Hex(canonicalize(body));
+}
+
+async function verifyPack(pack, trusted) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  add("format", pack?.format === FORMATS.pack ? "PASS" : "FAIL", "evidence pack format");
+  if (pack?.format !== FORMATS.pack || !pack.signature) return result(checks);
+  const { signature, ...body } = pack;
+  await signedBodyChecks(body, signature, trusted, add, "evidence pack");
+  packClassificationChecks(body, add);
+  return result(checks);
+}
+
+async function verifyDisclosure(doc, trusted, parentPack = null) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  add("format", doc?.format === FORMATS.disclosure ? "PASS" : "FAIL", "disclosure format");
+  if (doc?.format !== FORMATS.disclosure || !doc.signature) return result(checks);
+  const { signature, ...body } = doc;
+  await signedBodyChecks(body, signature, trusted, add, "disclosure");
+  const forbidden = forbiddenIn(body);
+  const leak = secretPatternIn(canonicalize(body));
+  add("disclosed_scope", forbidden.length === 0 && !leak && !!body.scope ? "PASS" : "FAIL", forbidden.length ? `an excluded field is present: ${forbidden[0]}` : leak ? "key-shaped material is present" : "no excluded field is present");
+  const evIds = new Set((body.disclosed?.evidence ?? []).map((e) => e.id));
+  const refs = [...(body.disclosed?.checks ?? []), ...(body.disclosed?.findings ?? [])].flatMap((x) => x.evidence_ids ?? []);
+  add("evidence_references", refs.every((id) => evIds.has(id)) ? "PASS" : "FAIL", "every cited evidence record is included in the disclosure");
+  if (!parentPack) {
+    add("parent_binding", "NOT_CHECKED", "no parent pack supplied; the disclosure is not compared with an original pack");
+  } else {
+    const recomputed = await packBodyHash(parentPack);
+    const parentOk = recomputed === parentPack.signature?.body_sha256 && recomputed === body.parent?.body_sha256;
+    const recs = new Map((parentPack.evidence ?? []).map((e) => [e.id, e]));
+    const matches = (body.disclosed?.evidence ?? []).every((d) => {
+      const p = recs.get(d.id);
+      return p && Object.keys(d).every((k) => canonicalize(d[k]) === canonicalize(p[k]));
+    });
+    add("parent_binding", parentOk && matches ? "PASS" : "FAIL", parentOk ? (matches ? "disclosed records match the parent pack" : "a disclosed record differs from the parent pack") : "the parent pack hash does not match this disclosure");
+  }
+  return result(checks);
+}
+
+/** Recomputes a leaf the same way the server does: domain, field id, salt and canonical value. */
+async function leafHash(id, saltHex, value) {
+  return sha256Hex(`${LEAF_DOMAIN}\u0000${id}\u0000${saltHex}\u0000${canonicalize(value)}`);
+}
+async function nodeHash(l, r) {
+  return sha256Hex(`${NODE_DOMAIN}\u0000${l}\u0000${r}`);
+}
+
+/** Field values committed by a pack, keyed by identifier. Mirrors the server's committedFields(). */
+function committedValues(pack) {
+  const out = new Map();
+  const put = (id, v) => { if (v !== undefined) out.set(id, v); };
+  for (const f of DISCLOSURE_FIELDS.review) put(`review/${f}`, pack.review?.[f]);
+  for (const c of pack.checks ?? []) for (const f of DISCLOSURE_FIELDS.checks.filter((k) => k !== "criterion_id")) put(`checks/${c.criterion_id}/${f}`, c[f]);
+  for (const e of pack.evidence ?? []) for (const f of DISCLOSURE_FIELDS.evidence.filter((k) => k !== "id")) put(`evidence/${e.id}/${f}`, e[f]);
+  (pack.findings ?? []).forEach((fd, i) => { for (const f of DISCLOSURE_FIELDS.findings) put(`findings/${i}/${f}`, fd[f]); });
+  if (pack.decision) for (const f of DISCLOSURE_FIELDS.decision) put(`decision/${f}`, pack.decision[f]);
+  if (pack.payment) {
+    put("payment_status/state", pack.payment.state);
+    put("payment_status/pool", pack.payment.pool);
+    put("payment_status/two_confirmations", (pack.payment.confirmations ?? 0) >= 2);
+  }
+  return out;
+}
+
+async function verifyMerkleProof(bundle, { manifest, trusted, parentPack = null }) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  const shapeOk = bundle && typeof bundle === "object" && bundle.format === FORMATS.proof && bundle.scheme === MERKLE_SCHEME
+    && Array.isArray(bundle.leaves) && bundle.leaves.length >= 1 && bundle.leaves.length <= MAX_PROOF_LEAVES
+    && Number.isInteger(bundle.leaf_count) && bundle.leaf_count >= 1 && bundle.leaf_count <= MAX_LEAVES;
+  add("format", shapeOk ? "PASS" : "FAIL", "proof format, scheme and size bounds");
+  if (!shapeOk) return result(checks);
+  const manifestOk = manifest?.format === FORMATS.manifest && manifest.scheme === MERKLE_SCHEME && !!manifest.signature;
+  add("manifest_format", manifestOk ? "PASS" : "FAIL", "commitment manifest format");
+  if (!manifestOk) return result(checks);
+  const { signature, ...body } = manifest;
+  await signedBodyChecks(body, signature, trusted, add, "commitment manifest");
+  add("root_binding", bundle.root === manifest.root && bundle.leaf_count === manifest.leaf_count ? "PASS" : "FAIL", "the proof names the root and leaf count in the signed manifest");
+
+  let inclusionOk = true;
+  let detail = "every disclosed field reproduces the signed root";
+  const ids = new Set();
+  for (const leaf of bundle.leaves) {
+    if (!leaf || typeof leaf.id !== "string" || !Number.isInteger(leaf.index) || typeof leaf.salt !== "string" || !SALT.test(leaf.salt) || !Array.isArray(leaf.proof)) {
+      inclusionOk = false; detail = "a disclosed field is malformed"; break;
+    }
+    if (ids.has(leaf.id)) { inclusionOk = false; detail = `duplicate field ${leaf.id}`; break; }
+    ids.add(leaf.id);
+    if (leaf.index < 0 || leaf.index >= bundle.leaf_count || leaf.proof.length > MAX_DEPTH) { inclusionOk = false; detail = "field position or proof length is out of range"; break; }
+    if (!leaf.proof.every((s) => s && (s.side === "L" || s.side === "R") && HEX64.test(s.hash ?? ""))) { inclusionOk = false; detail = "a proof step is malformed"; break; }
+    let h = await leafHash(leaf.id, leaf.salt, leaf.value);
+    let idx = leaf.index;
+    let n = bundle.leaf_count;
+    let p = 0;
+    let ok = true;
+    while (n > 1) {
+      if (idx % 2 === 0 && idx + 1 < n) {
+        const s = leaf.proof[p++];
+        if (!s || s.side !== "R") { ok = false; break; }
+        h = await nodeHash(h, s.hash);
+      } else if (idx % 2 === 1) {
+        const s = leaf.proof[p++];
+        if (!s || s.side !== "L") { ok = false; break; }
+        h = await nodeHash(s.hash, h);
+      }
+      idx = Math.floor(idx / 2);
+      n = Math.ceil(n / 2);
+    }
+    if (!ok || p !== leaf.proof.length || h !== bundle.root) { inclusionOk = false; detail = `the proof for ${leaf.id} does not reproduce the root`; break; }
+  }
+  add("inclusion", inclusionOk ? "PASS" : "FAIL", detail);
+  // ZCASH-022: a proof may disclose only permitted fields; prohibited ids or values fail.
+  const prohibitedIds = bundle.leaves.filter((l) => [...SECRET_KEYS, ...METADATA_KEYS].includes(String(l.id).split("/").pop()) || forbiddenIn(l.value).length > 0).map((l) => l.id);
+  add("disclosed_scope", prohibitedIds.length === 0 ? "PASS" : "FAIL", prohibitedIds.length ? `a prohibited field is disclosed: ${prohibitedIds[0]}` : "every disclosed field is a permitted field");
+
+  if (!parentPack) {
+    add("parent_binding", "NOT_CHECKED", "no evidence pack supplied; the values are not compared with an original pack");
+  } else {
+    const recomputed = await packBodyHash(parentPack);
+    const parentOk = recomputed === parentPack.signature?.body_sha256 && recomputed === manifest.parent?.body_sha256;
+    let valuesOk = parentOk;
+    if (parentOk) {
+      const expected = committedValues(parentPack);
+      valuesOk = bundle.leaves.every((l) => expected.has(l.id) && canonicalize(expected.get(l.id)) === canonicalize(l.value));
+    }
+    add("parent_binding", valuesOk ? "PASS" : "FAIL", parentOk ? (valuesOk ? "disclosed values match the evidence pack" : "a disclosed value differs from the evidence pack") : "the evidence pack does not match the commitment manifest");
+  }
+  return result(checks);
+}
+
+async function verifyManifest(manifest, trusted) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  const shapeOk = manifest?.format === FORMATS.manifest && manifest.scheme === MERKLE_SCHEME && HEX64.test(manifest.root ?? "") && !!manifest.signature;
+  add("manifest_format", shapeOk ? "PASS" : "FAIL", "commitment manifest format and scheme");
+  if (!shapeOk) return result(checks);
+  const { signature, ...body } = manifest;
+  const hash = await sha256Hex(canonicalize(body));
+  add("manifest_integrity", signature.body_sha256 === hash ? "PASS" : "FAIL", "the manifest has not been changed since it was signed");
+  const key = trusted?.keyPem ? await importPublicKey(trusted.keyPem) : null;
+  const sigOk = await signatureValid(key, hash, signature.sig);
+  add("manifest_signature", sigOk ? "PASS" : "FAIL", "the Ed25519 signature verifies with the trusted public key");
+  const trustedId = !!trusted?.keyId && signature.key_id === trusted.keyId;
+  add("issuer_trust", sigOk && trustedId ? "PASS" : "FAIL", trustedId ? `signed by the key you trust (${trusted.keyId})` : "signed by a key ID you did not choose to trust");
+  return result(checks);
+}
+
+async function verifyCertificate(doc, trusted, parentPack = null) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  add("format", doc?.format === FORMATS.certificate ? "PASS" : "FAIL", "certificate format");
+  if (doc?.format !== FORMATS.certificate || !doc.signature) return result(checks);
+  const { signature, ...body } = doc;
+  await signedBodyChecks(body, signature, trusted, add, "certificate");
+  add("decision_accepted", body.decision?.outcome === "accepted" ? "PASS" : "FAIL", "the certified decision is an accepted human decision");
+  add("limitations_present", Array.isArray(body.limitations) && body.limitations.length > 0 ? "PASS" : "FAIL", "limitations are part of the signed statement");
+  const certForbidden = forbiddenIn(body);
+  const certLeak = secretPatternIn(canonicalize(body));
+  add("disclosed_scope", certForbidden.length === 0 && !certLeak ? "PASS" : "FAIL", certForbidden.length ? `a prohibited field is present: ${certForbidden[0]}` : certLeak ? "key-shaped material is present" : "no key material or confidential metadata is present");
+  if (body.provenance?.mode) add("provenance_stated", "PASS", `signed statement of provenance: ${String(body.provenance.mode).toUpperCase()}. ${body.provenance.statement ?? ""}`.trim());
+  else add("provenance_stated", "NOT_CHECKED", "no signed provenance statement: this certificate predates the field, so its LIVE or FIXTURE origin is not stated");
+  if (!parentPack) {
+    add("pack_binding", "NOT_CHECKED", "no evidence pack supplied; the certificate is not compared with a pack");
+  } else {
+    const recomputed = await packBodyHash(parentPack);
+    add("pack_binding", recomputed === body.evidence_pack?.body_sha256 && recomputed === parentPack.signature?.body_sha256 ? "PASS" : "FAIL", "the certificate names this evidence pack");
+  }
+  return result(checks);
+}
+
+/** Offline commitment check only. It recomputes the hash; it does not look at any blockchain. */
+async function verifySeal(seal, document) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  const shapeOk = seal?.protocol === "zecevidence-seal" && seal.version === 1 && seal.domain === SEAL_DOMAIN && SALT.test(seal.off_chain?.salt_hex ?? "") && HEX64.test(seal.commitment_sha256 ?? "");
+  add("format", shapeOk ? "PASS" : "FAIL", "seal protocol, version and domain");
+  if (!shapeOk) return result(checks);
+  const recomputed = await sha256Hex(`${SEAL_DOMAIN}\u0000${canonicalize(document)}\u0000${seal.off_chain.salt_hex}`);
+  add("offline_commitment", recomputed === seal.commitment_sha256 ? "PASS" : "FAIL", "the document and salt reproduce the commitment (offline only)");
+  add("on_chain", "NOT_CHECKED", "no blockchain transaction is checked here; this is a locally prepared commitment, not an on-chain seal");
+  return result(checks);
+}
+
+// ZCASH-015C: Evidence Seal receipt. Browser-side mirror of src/evidence/seal-receipt.js (verifySealEvidence).
+// A receipt carries no signature, so it is checked for integrity, binding and consistency only, never for trust.
+const RECEIPT_PROTOCOL = "zecevidence-seal-receipt";
+const RECEIPT_INDEPENDENT = ["independent-watch-only-memo"];
+const RECEIPT_OPERATOR = ["operator-memo-decrypt"];
+const RECEIPT_OBSERVATION = ["operator-observation", "manual-wallet-display", "screenshot", "founder-observed-explorer", "public-explorer-observation"];
+const RECEIPT_STATES = ["UNSEALED", "PREPARED", "SUBMITTED", "CONFIRMED", "OPERATOR_VERIFIED", "VERIFIED", "FAILED", "REORG_SUSPECTED"];
+const RECEIPT_MEMO = "ZES1:";
+
+async function receiptDigestOf(receipt) {
+  const { receipt_sha256, ...rest } = receipt;
+  return sha256Hex(canonicalize(rest));
+}
+
+/** The same state rules as evaluateSeal in src/evidence/seal-receipt.js. Keep the two in step. */
+function evaluateReceiptState(e) {
+  if (!e.offlineOk) return "UNSEALED";
+  if (e.failure) return "FAILED";
+  if (e.reorgSuspected) return "REORG_SUSPECTED";
+  if (!e.txid) return "PREPARED";
+  if (e.network !== "testnet") return "FAILED";
+  const recovered = typeof e.memo === "string" && e.memo.startsWith(RECEIPT_MEMO) && /^[0-9a-f]{64}$/.test(e.memo.slice(RECEIPT_MEMO.length)) ? e.memo.slice(RECEIPT_MEMO.length) : null;
+  const memoMatches = recovered !== null && recovered === e.commitment;
+  if (!memoMatches && e.memo != null) return "FAILED";
+  const independent = RECEIPT_INDEPENDENT.includes(e.method);
+  if (!Number.isInteger(e.confirmations) || e.confirmations < 1) return "SUBMITTED";
+  if (e.confirmations < 2 || !memoMatches || !Number.isInteger(e.height)) return "CONFIRMED";
+  if (!independent) return RECEIPT_OPERATOR.includes(e.method) ? "OPERATOR_VERIFIED" : "CONFIRMED";
+  return "VERIFIED";
+}
+
+/**
+ * Checks a seal receipt. Returns the same result shape as the other checks, plus the list of claims that cannot be
+ * checked offline. `pack` is the signed pack this receipt should name. `opening` is { document, salt_hex } if supplied.
+ */
+async function verifySealReceiptDoc(receipt, { pack = null, opening = null } = {}) {
+  const checks = [];
+  const add = (name, status, detail) => checks.push({ name, status, detail });
+  const shapeOk = receipt?.protocol === RECEIPT_PROTOCOL && receipt.version === 1 && HEX64.test(receipt.commitment_sha256 ?? "") && HEX64.test(receipt.bound_to?.pack_sha256 ?? "");
+  add("format", shapeOk ? "PASS" : "FAIL", "receipt protocol, version, commitment and pack reference");
+  if (!shapeOk) return { ...result(checks), cannot_check_offline: [] };
+  const digestOk = (await receiptDigestOf(receipt)) === receipt.receipt_sha256;
+  add("receipt_integrity", digestOk ? "PASS" : "FAIL", digestOk ? "the receipt digest matches its contents" : "the receipt was changed after it was written");
+  if (!RECEIPT_STATES.includes(receipt.status)) add("status_shape", "FAIL", "unknown status");
+  if (receipt.status === "VERIFIED") add("status_shape", "FAIL", "VERIFIED is not reachable in this product: no independent verification path exists");
+  if (receipt.status === "OPERATOR_VERIFIED" && receipt.verification?.independent === true) add("status_shape", "FAIL", "OPERATOR_VERIFIED marked independent");
+  if (!pack) add("pack_binding", "NOT_CHECKED", "no signed pack supplied");
+  else {
+    const bound = pack?.signature?.body_sha256 === receipt.bound_to.pack_sha256;
+    add("pack_binding", bound ? "PASS" : "FAIL", bound ? "the receipt names this signed pack" : "the receipt names a different pack");
+  }
+  if (!opening) add("commitment_recomputation", "NOT_CHECKED", "no commitment opening supplied; the salt and document were not provided");
+  else {
+    const recomputed = await sha256Hex(`${SEAL_DOMAIN}\u0000${canonicalize(opening.document)}\u0000${opening.salt_hex}`);
+    const boundOk = !pack || opening.document?.bound_pack_body_sha256 === pack?.signature?.body_sha256;
+    const same = recomputed === receipt.commitment_sha256 && boundOk;
+    add("commitment_recomputation", same ? "PASS" : "FAIL", same ? "the document and salt reproduce the commitment" : "the document and salt do not reproduce the commitment");
+  }
+  const expected = RECEIPT_MEMO + receipt.commitment_sha256;
+  const observed = receipt.transaction?.memo_observed ?? null;
+  if (!receipt.transaction) add("memo_match", "NOT_CHECKED", "no transaction recorded");
+  else if (observed === null) add("memo_match", "FAIL", "no memo was recovered or displayed");
+  else add("memo_match", observed === expected ? "PASS" : "FAIL", observed === expected ? "the recovered memo equals the expected commitment memo" : "the recovered memo differs from the expected commitment memo");
+  const method = receipt.verification?.method ?? null;
+  const cls = RECEIPT_INDEPENDENT.includes(method) ? "independent" : RECEIPT_OPERATOR.includes(method) ? "operator-tool" : RECEIPT_OBSERVATION.includes(method) ? "observation" : "none";
+  if (cls === "independent" || receipt.verification?.independent === true) add("verification_method", "FAIL", "claims independent verification, which this product does not implement");
+  else add("verification_method", cls === "none" ? "FAIL" : "PASS", `method classified as ${cls}`);
+  // Authenticity: an unsigned receipt has no signature and no issuer. Reported as not checked, never as a pass.
+  add("receipt_signature", "NOT_CHECKED", "the receipt is unsigned, so there is no signature to verify");
+  add("issuer_trust", "NOT_CHECKED", "an unsigned receipt has no issuer whose trust could be assessed");
+  add("independent_blockchain_verification", "NOT_CHECKED", "no independent cryptographic check of the transaction contents is performed");
+  const rebuilt = evaluateReceiptState({ offlineOk: true, txid: receipt.transaction?.txid ?? null, network: receipt.network, height: receipt.transaction?.block_height ?? null, confirmations: receipt.transaction?.confirmations ?? null, memo: observed, commitment: receipt.commitment_sha256, method, reorgSuspected: false, failure: null });
+  const consistent = rebuilt === receipt.status;
+  add("status_consistency", consistent ? "PASS" : "FAIL", consistent ? `status ${receipt.status} follows from the recorded facts` : `recorded ${receipt.status}, facts give ${rebuilt}`);
+  return {
+    ...result(checks),
+    authenticity: "UNVERIFIED: the receipt is unsigned, so anyone who edits its fields can recompute the digest. Internal consistency is not authenticity.",
+    status: receipt.status,
+    cannot_check_offline: [
+      "The transaction exists on the Zcash Testnet blockchain (observed by a person, not checked offline)",
+      "The recipient, amount and memo on chain (observed by a person, not independently verified)",
+      "The number of confirmations at this moment",
+    ],
+  };
+}
+
+/** Detects the document type from its format field. */
+function detectType(doc) {
+  if (!doc || typeof doc !== "object") return null;
+  // Seals identify themselves by `protocol`, every other document by `format`.
+  if (doc.protocol === FORMATS.seal) return "seal";
+  if (doc.protocol === "zecevidence-seal-receipt") return "seal-receipt";
+  for (const [k, v] of Object.entries(FORMATS)) if (doc.format === v) return k;
+  return null;
+}
+
+function sizeOk(text) {
+  return new TextEncoder().encode(text).length <= MAX_DOC_BYTES;
+}
+
+
+// ZCASH-012D Track C: user interface of the standalone verifier. Appended after verifier-core.js by the build.
+// Rendering uses textContent only: document contents are untrusted and are never parsed as HTML.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const QUESTIONS = {
+    format: "Is this a ZecEvidence document of a known type?",
+    content_integrity: "Has the document been changed since it was signed?",
+    signature_validity: "Is the signature valid for this document?",
+    issuer_trust: "Was it signed by the key you chose to trust?",
+    receipt_signature: "Is there a signature to verify? (Unsigned receipts: not checked)",
+    independent_blockchain_verification: "Did an independent check confirm the transaction contents? (Not performed by this product)",
+    no_secret_material: "Does it contain no key material (seed, viewing or spending key, signing key, credential)?",
+    confidential_metadata: "Does it contain operational metadata such as payment, provider or order fields?",
+    artifact_policy: "Which artifact class is this?",
+    external_sharing: "Is it suitable for external sharing?",
+    disclosed_scope: "Does it avoid excluded payment and cost data?",
+    evidence_references: "Does every cited evidence record appear?",
+    receipt_integrity: "Does the recorded digest match the current contents?",
+    commitment_recomputation: "Do the document and salt reproduce the commitment?",
+    memo_match: "Does the recovered memo equal the expected commitment memo?",
+    verification_method: "How was the on-chain fact obtained?",
+    status_consistency: "Does the stated status follow from the recorded facts?",
+    status_shape: "Is the status one this format allows?",
+    parent_binding: "Does it match the evidence pack you supplied?",
+    manifest_format: "Is the commitment manifest well formed?",
+    manifest_integrity: "Has the commitment manifest been changed?",
+    manifest_signature: "Is the manifest signature valid?",
+    root_binding: "Does the proof belong to this signed manifest?",
+    inclusion: "Do the shown fields reproduce the signed root?",
+    decision_accepted: "Is the certified decision an accepted human decision?",
+    limitations_present: "Does it state its limitations?",
+    pack_binding: "Does it name the evidence pack you supplied?",
+    offline_commitment: "Does the document match the commitment (offline)?",
+    on_chain: "Is it confirmed on the Zcash blockchain?",
+  };
+  const TYPE_NAMES = {
+    pack: "INTERNAL signed evidence pack (owner only; may contain operational metadata)",
+    disclosure: "Selective disclosure (the artifact to share externally)",
+    certificate: "Completion certificate",
+    manifest: "Commitment manifest",
+    proof: "Merkle inclusion proof",
+    seal: "Local evidence commitment (seal)",
+    "seal-receipt": "Evidence Seal receipt (Testnet, observation-based)",
+  };
+  const PANEL_NOTE = "Everything runs in this page. No file is uploaded and no network request is made. Trust comes only from the key you enter, never from a key inside a document.";
+
+  async function readText(input) {
+    const f = input.files && input.files[0];
+    if (!f) return null;
+    if (f.size > 512 * 1024) throw new Error(`${f.name} is larger than 512 KB`);
+    return f.text();
+  }
+  async function readJson(input, label) {
+    const text = await readText(input);
+    if (text === null) return null;
+    let doc;
+    try { doc = JSON.parse(text); } catch { throw new Error(`${label} is not valid JSON`); }
+    return doc;
+  }
+
+  function badge(status) {
+    const s = document.createElement("span");
+    s.className = "badge badge-" + status.toLowerCase().replace("_", "-");
+    s.textContent = status === "NOT_CHECKED" ? "Not checked" : status === "PASS" ? "Pass" : status === "INFO" ? "Information" : "Fail";
+    return s;
+  }
+
+  function render(kind, result, notes) {
+    const out = $("result");
+    out.textContent = "";
+    const head = document.createElement("h2");
+    const passed = kind === "seal-receipt" ? "internally consistent: authenticity not verified (unsigned receipt)" : "all performed checks passed";
+    head.textContent = (TYPE_NAMES[kind] ?? "Document") + ": " + (result.ok ? passed : "one or more checks failed");
+    head.setAttribute("tabindex", "-1");
+    out.appendChild(head);
+    head.focus();
+    for (const n of notes) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = n;
+      out.appendChild(p);
+    }
+    const table = document.createElement("table");
+    table.setAttribute("aria-label", "Verification checks");
+    const thead = table.createTHead().insertRow();
+    ["Question", "Result", "What this means"].forEach((h) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; thead.appendChild(th); });
+    const tbody = table.createTBody();
+    for (const c of result.checks) {
+      const row = tbody.insertRow();
+      row.insertCell().textContent = QUESTIONS[c.name] ?? c.name;
+      const cell = row.insertCell();
+      cell.appendChild(badge(c.status));
+      row.insertCell().textContent = c.detail;
+    }
+    out.appendChild(table);
+    const unchecked = result.checks.filter((c) => c.status === "NOT_CHECKED").map((c) => QUESTIONS[c.name] ?? c.name);
+    if (unchecked.length) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = "Not checked in this run: " + unchecked.join(" ");
+      out.appendChild(p);
+    }
+    const onChainNote = document.createElement("p");
+    onChainNote.className = "note";
+    onChainNote.textContent = "This verifier proves integrity and signature against the key you trust. It does not prove that the work is complete, secure or audited. Blockchain confirmation needs a separate online check and is never shown as passed here.";
+    out.appendChild(onChainNote);
+  }
+
+  async function run() {
+    const status = $("status");
+    status.textContent = "";
+    $("result").textContent = "";
+    try {
+      const doc = await readJson($("doc"), "The document");
+      if (!doc) throw new Error("Choose the document to verify.");
+      const parent = await readJson($("parent"), "The parent evidence pack or original document");
+      const manifest = await readJson($("manifest"), "The commitment manifest");
+      if (detectType(doc) === "seal-receipt") {
+        // A receipt is unsigned: its checks are integrity, binding and consistency. No trusted key is involved.
+        const r = await verifySealReceiptDoc(doc, { pack: parent, opening: manifest });
+        render("seal-receipt", r, [
+          "An Evidence Seal receipt is not signed, so no trusted key is needed. Its checks show integrity and consistency only.",
+          "Authenticity: UNVERIFIED. " + r.authenticity.replace(/^UNVERIFIED: /, ""),
+          "Not checked offline: " + r.cannot_check_offline.join("; ") + ".",
+          "Choose the commitment opening in the second file field only if you accept that it reveals the document and salt.",
+        ]);
+        status.textContent = "Verification finished.";
+        return;
+      }
+      const keyPem = await readText($("key-pem"));
+      const keyId = $("key-id").value.trim();
+      if (!keyPem || !keyId) throw new Error("Enter the trusted key: choose the public key file and type its key ID. Trust is never taken from the document.");
+      const trusted = { keyPem, keyId };
+      const kind = detectType(doc);
+      if (!kind) throw new Error("This file is not a ZecEvidence document this verifier knows.");
+      let result;
+      const notes = [];
+      if (kind === "pack") result = await verifyPack(doc, trusted);
+      else if (kind === "disclosure") result = await verifyDisclosure(doc, trusted, parent);
+      else if (kind === "certificate") result = await verifyCertificate(doc, trusted, parent);
+      else if (kind === "proof") {
+        if (!manifest) throw new Error("A Merkle proof needs its commitment manifest. Choose it in the second file field.");
+        result = await verifyMerkleProof(doc, { manifest, trusted, parentPack: parent });
+        if (!parent) notes.push("No evidence pack was supplied, so the field values are not compared with the original pack.");
+      } else if (kind === "manifest") {
+        result = await verifyManifest(doc, trusted);
+        notes.push("This checks the manifest only. Field values are checked when a proof is supplied with it.");
+      } else if (kind === "seal") {
+        result = await verifySeal(doc, parent);
+        notes.push("A seal is a commitment prepared locally. It is not a blockchain transaction, and this page does not check one.");
+      }
+      render(kind, result, notes);
+      status.textContent = "Verification finished.";
+    } catch (e) {
+      status.textContent = e.message;
+    }
+  }
+
+  // UAT-023: show which key is loaded, by SHA-256 of the file text, so it can be compared with a value obtained separately.
+  // The two demonstration keys are named here so that a user does not mistake them for the key of their own server.
+  const KNOWN_DEMO_KEYS = {
+    "7e877016cfb3c0a32974606d2b0dc48e11e2201e5e126ffc47a8b6dd53a8b9a1": "the static DEMONSTRATION issuer key in docs/examples (for the demonstration files only)",
+    "ec1951fefa6b574babff94ae1daccfd0b5ab7ca5b3061fa18636abd1157df079": "the static DEMONSTRATION Evidence Pack key in docs/examples (for the demonstration files only)",
+  };
+  async function sha256Hex(text) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  $("key-pem").addEventListener("change", async () => {
+    const out = $("key-fingerprint");
+    const f = $("key-pem").files && $("key-pem").files[0];
+    if (!f) { out.textContent = "No key file chosen yet. Compare the fingerprint shown here with the value you obtained separately from the issuer."; return; }
+    try {
+      const fp = await sha256Hex(await f.text());
+      const known = KNOWN_DEMO_KEYS[fp];
+      out.textContent = `Key file loaded. SHA-256 fingerprint: ${fp}. ${known ? "This is " + known + "." : "This is not one of the bundled demonstration keys; it is trusted only if this fingerprint matches the one you obtained from the issuer."}`;
+    } catch (e) {
+      out.textContent = "The key file could not be read.";
+    }
+  });
+
+  $("verify").addEventListener("click", run);
+  // ZCASH-022: clears every chosen file, the key ID and the previous result, so that nothing from one check carries into the next.
+  $("clear").addEventListener("click", () => {
+    for (const id of ["doc", "parent", "manifest", "key-pem"]) $(id).value = "";
+    $("key-id").value = "";
+    $("key-fingerprint").textContent = "No key file chosen yet. Compare the fingerprint shown here with the value you obtained separately from the issuer.";
+    $("status").textContent = "Cleared. Choose a document to start again.";
+    $("result").textContent = "";
+  });
+  $("panel-note").textContent = PANEL_NOTE;
+})();
+</script>
+</body>
+</html>

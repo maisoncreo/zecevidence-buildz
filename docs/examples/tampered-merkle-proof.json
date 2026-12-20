@@ -1,0 +1,65 @@
+{
+  "format": "zecevidence-merkle-proof",
+  "format_version": 1,
+  "scheme": "zecevidence-merkle-v1",
+  "root": "92ffcd40e9f5cacf4c33807850f2c706ec636e5ab9de5a0a81e625e82a4cad19",
+  "leaf_count": 61,
+  "leaves": [
+    {
+      "id": "review/repo",
+      "index": 60,
+      "salt": "4ef7d54a1a546e455f8fcd791fbc25014c2699c0b51f3761d1a0d5b46a4145b8",
+      "value": "example/strong-sample",
+      "proof": [
+        {
+          "side": "L",
+          "hash": "db15c3864ce2281bd1281813f4d0de7f79915da66f630a897cf312c2d4842655"
+        },
+        {
+          "side": "L",
+          "hash": "15c170017174492ad42d906f2fdfee655f79abb148f59795686223b1a2511293"
+        },
+        {
+          "side": "L",
+          "hash": "53579ea05445d9e608655add69fc0bfd44d70eb9886558c74062835eb5dc28f1"
+        },
+        {
+          "side": "L",
+          "hash": "81c8998df4968156c5307a537e86f97bf3ff2e5b921dd728774ba47e167abe1d"
+        }
+      ]
+    },
+    {
+      "id": "checks/C1-readme/outcome",
+      "index": 1,
+      "salt": "694a6acd8c397a2eb36ded3514446fdbb03276d19f09d4e85c666629410ad158",
+      "value": "FAIL",
+      "proof": [
+        {
+          "side": "L",
+          "hash": "be2dc91fb7c4bc33298ff3852f9919887c704d3d8c966b1ced3806bbc446653e"
+        },
+        {
+          "side": "R",
+          "hash": "631fb16e8a80faafda24a4f16681cce37bdde6ebd34414370b7fb2c97c9f22ed"
+        },
+        {
+          "side": "R",
+          "hash": "d1d0c2810ca7bedd7a0c94423cd3f25b748b82303dc0218a4ec89654ec03dbc4"
+        },
+        {
+          "side": "R",
+          "hash": "c324813db3c3cac3c67659e68a551d774a17c28047e13e7a1a0237a1faec589f"
+        },
+        {
+          "side": "R",
+          "hash": "1da25c0c44aee65bf42e14b7dc91359b87551c13036c165685114b482e73fa59"
+        },
+        {
+          "side": "R",
+          "hash": "486b6be9b43074d59d886cd287092c7a1b4ae7cb0f3b052cb17600af237faa1b"
+        }
+      ]
+    }
+  ]
+}

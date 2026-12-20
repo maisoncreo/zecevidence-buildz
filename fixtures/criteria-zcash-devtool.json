@@ -1,0 +1,23 @@
+{
+  "criteria_version": "2026-12-zdt-v1",
+  "items": [
+    { "id": "Z1-cargo-manifest", "title": "Cargo.toml exists at the pinned commit",
+      "check": { "type": "file_exists", "path": "Cargo.toml" } },
+    { "id": "Z2-cargo-lock", "title": "Cargo.lock exists, so dependencies are pinned for --locked builds",
+      "check": { "type": "file_exists", "path": "Cargo.lock" } },
+    { "id": "Z3-toolchain", "title": "rust-toolchain.toml pins the Rust toolchain",
+      "check": { "type": "file_exists", "path": "rust-toolchain.toml" } },
+    { "id": "Z4-package-section", "title": "Cargo.toml declares a [package] section",
+      "check": { "type": "file_contains", "path": "Cargo.toml", "pattern": "[package]" } },
+    { "id": "Z5-readme", "title": "README.md exists at the pinned commit",
+      "check": { "type": "file_exists", "path": "README.md" } },
+    { "id": "Z6-readme-build", "title": "README.md documents building with cargo",
+      "check": { "type": "file_contains", "path": "README.md", "pattern": "cargo" } },
+    { "id": "Z7-ci-workflow", "title": "CI workflow ci.yml exists",
+      "check": { "type": "file_exists", "path": ".github/workflows/ci.yml" } },
+    { "id": "Z8-commit-pinned", "title": "Evidence was collected for the pinned commit",
+      "check": { "type": "commit_pinned" } },
+    { "id": "Z9-ci-build", "title": "Observed CI check 'Build binary for testing' concluded success",
+      "check": { "type": "check_status_success", "name": "Build binary for testing" } }
+  ]
+}

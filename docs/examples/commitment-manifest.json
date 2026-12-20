@@ -1,0 +1,28 @@
+{
+  "format": "zecevidence-merkle-manifest",
+  "format_version": 1,
+  "scheme": "zecevidence-merkle-v1",
+  "hash": "sha256",
+  "domains": {
+    "leaf": "ZecEvidence/merkle/leaf/v1",
+    "node": "ZecEvidence/merkle/node/v1"
+  },
+  "parent": {
+    "format": "zecevidence-pack",
+    "body_sha256": "553d5c4e4cabf2fca2ba9d267b1f6f2fc6c198686f872fcf082c0403a7c87656",
+    "mode": "fixture",
+    "repo": "example/strong-sample",
+    "commit_sha": "1111111111111111111111111111111111111111"
+  },
+  "created_at": "2026-12-19T19:07:50.405Z",
+  "retroactive": true,
+  "leaf_count": 61,
+  "root": "92ffcd40e9f5cacf4c33807850f2c706ec636e5ab9de5a0a81e625e82a4cad19",
+  "statement": "Commits to the named fields of one signed evidence pack, issued after that pack was signed. The pack was not produced with this commitment. Hidden field values and salts are not included. This is not a zero-knowledge proof.",
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "issuer-ed25519-local",
+    "body_sha256": "d0a1e24c9623854e226577d4cb061d9087e3e0c9d5d092e1d3beee83906d9795",
+    "sig": "q8xpEvQB/fqaoefalLroFfs5DHPW5MXKi1/DF+99Eb7iKB7CTzujHPx/xlnP+T/QPGU2GgCTW8XGq+Auh+CXAA=="
+  }
+}

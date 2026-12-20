@@ -1,0 +1,11 @@
+{
+  "protocol": "zecevidence-seal",
+  "version": 1,
+  "domain": "ZecEvidence/seal/v1",
+  "state": "PREPARED",
+  "commitment_sha256": "e383cbdfba0df3739be56e4bbe070c04c7de75939fb1abedbac5d3802d5443b9",
+  "off_chain": {
+    "salt_hex": "9f59b8500c92f7c95ec469e0ef91bc686f3f69ca22b743a8251caac1af62b92d"
+  },
+  "claims": "The holder of this record prepared a commitment to this document at this time. No on-chain confirmation is claimed."
+}

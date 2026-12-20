@@ -1,0 +1,164 @@
+{
+  "format": "zecevidence-pack",
+  "format_version": 1,
+  "mode": "fixture",
+  "review": {
+    "repo": "example/strong-sample",
+    "commit_sha": "1111111111111111111111111111111111111111",
+    "criteria_version": "2026-12-v1",
+    "created_at": "2026-12-19T19:07:50.361Z"
+  },
+  "evidence": [
+    {
+      "id": "ev_c4a5d8a7b80cf25e",
+      "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+      "kind": "check_status",
+      "path": null,
+      "blob_sha": null,
+      "content_sha256": null,
+      "line_start": null,
+      "line_end": null,
+      "truncated": 0,
+      "source_url": null,
+      "observed_at": "2026-12-19T19:07:50.365Z",
+      "mode": "fixture",
+      "excerpt_sha256": "cb934fb0d114972ebe792deed50e410dc34e99047979c530c8d916d81f14b6a5"
+    },
+    {
+      "id": "ev_8ed8b52f93342e32",
+      "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+      "kind": "commit_meta",
+      "path": null,
+      "blob_sha": null,
+      "content_sha256": null,
+      "line_start": null,
+      "line_end": null,
+      "truncated": 0,
+      "source_url": null,
+      "observed_at": "2026-12-19T19:07:50.365Z",
+      "mode": "fixture",
+      "excerpt_sha256": "01ab0667ef2136ee6577bbd9de09adcbb28bcbf64f573b990101e20c9a331421"
+    },
+    {
+      "id": "ev_8ee90b4f2f9acafa",
+      "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+      "kind": "file",
+      "path": "README.md",
+      "blob_sha": "a19e1280a011d913cf538e411b0123c54d1ba4936df00f2f1a6c475a7fab34a4",
+      "content_sha256": "cb18e35a0ccc9babfeb527dfd3278900550bbb779336831f5c3377fc4b48405d",
+      "line_start": 1,
+      "line_end": 4,
+      "truncated": 0,
+      "source_url": null,
+      "observed_at": "2026-12-19T19:07:50.365Z",
+      "mode": "fixture",
+      "excerpt_sha256": "cb18e35a0ccc9babfeb527dfd3278900550bbb779336831f5c3377fc4b48405d"
+    },
+    {
+      "id": "ev_6b2de7c24b91f6d2",
+      "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+      "kind": "file",
+      "path": "package.json",
+      "blob_sha": "4304f487f0217040aa7ad5b62a63307e21def57a7ee024a353bf1abdd2ddccdc",
+      "content_sha256": "05dd8a4991e6cbfa5d0d53aa8841932aaeac981522c35059a3864e8928af08c1",
+      "line_start": 1,
+      "line_end": 5,
+      "truncated": 0,
+      "source_url": null,
+      "observed_at": "2026-12-19T19:07:50.365Z",
+      "mode": "fixture",
+      "excerpt_sha256": "05dd8a4991e6cbfa5d0d53aa8841932aaeac981522c35059a3864e8928af08c1"
+    },
+    {
+      "id": "ev_14d0337491586467",
+      "review_id": "rev_ca1f4703-c246-412f-95c1-ea7472d2cbbd",
+      "kind": "file",
+      "path": "test/app.test.js",
+      "blob_sha": "5be5c797050015590650861a6098d7256c9f42d2e3b15f8a1bdfe955b045c701",
+      "content_sha256": "21ff24f2aed04251a9d7f613201a93e877d5cbc983840a14f0f6d8125227a448",
+      "line_start": 1,
+      "line_end": 3,
+      "truncated": 0,
+      "source_url": null,
+      "observed_at": "2026-12-19T19:07:50.365Z",
+      "mode": "fixture",
+      "excerpt_sha256": "21ff24f2aed04251a9d7f613201a93e877d5cbc983840a14f0f6d8125227a448"
+    }
+  ],
+  "checks": [
+    {
+      "criterion_id": "C1-readme",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_8ee90b4f2f9acafa"
+      ],
+      "reason": "file present at pinned commit (sha256 cb18e35a0ccc…)",
+      "engine_version": "1.0.1"
+    },
+    {
+      "criterion_id": "C2-readme-run",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_8ee90b4f2f9acafa"
+      ],
+      "reason": "pattern found in README.md at line 3",
+      "engine_version": "1.0.1"
+    },
+    {
+      "criterion_id": "C3-test-script",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_6b2de7c24b91f6d2"
+      ],
+      "reason": "pattern found in package.json at line 3",
+      "engine_version": "1.0.1"
+    },
+    {
+      "criterion_id": "C4-tests-present",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_14d0337491586467"
+      ],
+      "reason": "file present at pinned commit (sha256 21ff24f2aed0…)",
+      "engine_version": "1.0.1"
+    },
+    {
+      "criterion_id": "C5-commit-pinned",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_8ed8b52f93342e32"
+      ],
+      "reason": "commit matches pinned SHA 111111111111",
+      "engine_version": "1.0.1"
+    },
+    {
+      "criterion_id": "C6-ci-green",
+      "outcome": "PASS",
+      "evidence_ids": [
+        "ev_c4a5d8a7b80cf25e"
+      ],
+      "reason": "check \"test\" concluded success in 1 run(s)",
+      "engine_version": "1.0.1"
+    }
+  ],
+  "findings": [],
+  "payment": null,
+  "decision": {
+    "source": "human_decision",
+    "id": "dec_70b83985-449f-418b-a5b9-3bb8459fcf8d",
+    "outcome": "accepted",
+    "is_override": false,
+    "justification": "Synthetic example for documentation",
+    "reviewer": "Example Reviewer",
+    "created_at": "2026-12-19T19:07:50.370Z"
+  },
+  "inference": {
+    "calls": []
+  },
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "demo-ed25519-local",
+    "body_sha256": "553d5c4e4cabf2fca2ba9d267b1f6f2fc6c198686f872fcf082c0403a7c87656",
+    "sig": "yFSG+V5sqkF4fFaXWJTIwnZ/EnjepO0ZfaViraDVhvl+J1+ROObmb4sCx5aAPNKqeqdGRwOcmv7F59X3rxBWBw=="
+  }
+}

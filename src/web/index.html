@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZecEvidence by MaisonCreo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="ZecEvidence home">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 4 5.2v6.1c0 4.9 3.3 9.3 8 10.7 4.7-1.4 8-5.8 8-10.7V5.2L12 2Zm-1.1 13.6-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6Z" fill="currentColor"/></svg>
+      <span class="brand-name">ZecEvidence</span><span class="brand-by">by MaisonCreo</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/">Reviews</a>
+      <a href="#/new">New review</a>
+      <a href="#/verify">Verification center</a>
+      <a href="#/business">Business</a>
+      <a href="#/privacy">Privacy</a>
+    </nav>
+    <span id="mode-badge" class="badge" aria-live="polite"></span>
+  </header>
+  <div id="mode-banner" class="banner" role="status" hidden></div>
+  <main id="app" tabindex="-1"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <footer class="footer">
+    Evidence, AI interpretation and human decisions are shown as separate layers. AI output is not a formal security audit.
+    Zcash payments run on Testnet only in this build.
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

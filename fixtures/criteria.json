@@ -1,0 +1,17 @@
+{
+  "criteria_version": "2026-12-v1",
+  "items": [
+    { "id": "C1-readme", "title": "README exists at the pinned commit",
+      "check": { "type": "file_exists", "path": "README.md" } },
+    { "id": "C2-readme-run", "title": "README documents how to run the tests",
+      "check": { "type": "file_contains", "path": "README.md", "pattern": "npm test" } },
+    { "id": "C3-test-script", "title": "package.json declares a test script",
+      "check": { "type": "file_contains", "path": "package.json", "pattern": "\"test\"" } },
+    { "id": "C4-tests-present", "title": "A test file exists",
+      "check": { "type": "file_exists", "path": "test/app.test.js" } },
+    { "id": "C5-commit-pinned", "title": "Evidence was collected for the pinned commit",
+      "check": { "type": "commit_pinned" } },
+    { "id": "C6-ci-green", "title": "Observed CI check 'test' concluded success",
+      "check": { "type": "check_status_success", "name": "test" } }
+  ]
+}
